@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 
 class FirebaseService {
   static const String _apiKey =
-      'AIzaSyDwk31RYKWycxuTfAEwXNi9Jf1Khwlywd';
+      'AIzaSyDwk31RYKWycxuTfAEwXNi9Jf1KhwlywdE';
 
   static const String _databaseUrl =
       'https://personal-help-8002c-default-rtdb.asia-southeast1.firebasedatabase.app';
