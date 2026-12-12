@@ -1,4 +1,4 @@
-
+import 'firebase_service.dart';
 import 'package:flutter/material.dart';
 
 void main() => runApp(const PersonalHelpApp());
@@ -512,43 +512,72 @@ class _RegistrationPageState extends State<RegistrationPage> {
               title: const Text('मैं अपनी जानकारी देने की सहमति देता/देती हूँ'),
             ),
             const SizedBox(height: 16),
-            FilledButton(
+            
+FilledButton(
+  onPressed: () async {
+    if (!formKey.currentState!.validate()) return;
+
+    if (!customer && !helper) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('कम से कम एक भूमिका चुनें।'),
+        ),
+      );
+      return;
+    }
+
+    if (!consent) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('कृपया सहमति दें।'),
+        ),
+      );
+      return;
+    }
+
+    try {
+      await FirebaseService.saveProfile(
+        name: name.text.trim(),
+        mobile: mobile.text.trim(),
+        district: district ?? '',
+        locality: locality.text.trim(),
+        customer: customer,
+        helper: helper,
+      );
+
+      if (!mounted) return;
+
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text('रजिस्ट्रेशन सफल'),
+          content: const Text(
+            'आपकी जानकारी Firebase में सेव हो गई है।',
+          ),
+          actions: [
+            TextButton(
               onPressed: () {
-                if (!formKey.currentState!.validate()) return;
-                if (!customer && !helper) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('कम से कम एक भूमिका चुनें।')));
-                  return;
-                }
-                if (!consent) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('कृपया सहमति दें।')));
-                  return;
-                }
-                showDialog(
-                  context: context,
-                  builder: (_) => AlertDialog(
-                    title: const Text('फॉर्म जाँच सफल'),
-                    content: const Text(
-                      'जानकारी सही प्रारूप में है। '
-                      'अभी OTP और Firebase डेटाबेस कनेक्शन बाकी है। '
-                      'इसलिए खाता अभी सेव नहीं हुआ है।'),
-                    actions: [
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                          Navigator.pop(context);
-                        },
-                        child: const Text('ठीक है'),
-                      ),
-                    ],
-                  ),
-                );
+                Navigator.pop(context);
+                Navigator.pop(context);
               },
-              child: const Text('रजिस्ट्रेशन फॉर्म जाँचें'),
+              child: const Text('ठीक है'),
             ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('जानकारी सेव नहीं हुई: $e'),
+        ),
+      );
+    }
+  },
+  child: const Text('रजिस्ट्रेशन फॉर्म जाँचें'),
+),
+
             const SizedBox(height: 12),
             const Text(
               'सुरक्षा: अभी आधार नंबर, बैंक विवरण, OTP या पूरा घर का पता न भरें।',
