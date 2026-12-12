@@ -1,1 +1,131 @@
 
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+
+class FirebaseService {
+  static const String _apiKey =
+      'AIzaSyDwk31RYKWycxuTfAEwXNi9Jf1Khwlywd';
+
+  static const String _databaseUrl =
+      'https://personal-help-8002c-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+  static String? _idToken;
+  static String? _uid;
+
+  static String? get uid => _uid;
+
+  static bool get isSignedIn =>
+      _idToken != null && _uid != null;
+
+  // Firebase Anonymous Login
+  static Future<void> signIn() async {
+    final url = Uri.parse(
+      'https://identitytoolkit.googleapis.com/v1/'
+      'accounts:signUp?key=$_apiKey',
+    );
+
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'returnSecureToken': true}),
+    );
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        data['error']?['message'] ?? 'Firebase Login Failed',
+      );
+    }
+
+    _idToken = data['idToken'];
+    _uid = data['localId'];
+  }
+
+  // Check Login
+  static Future<void> ensureSignedIn() async {
+    if (!isSignedIn) {
+      await signIn();
+    }
+  }
+
+  // Save Customer / Helper Profile
+  static Future<void> saveProfile({
+    required String name,
+    required String mobile,
+    required String district,
+    required String locality,
+    required bool customer,
+    required bool helper,
+  }) async {
+    await ensureSignedIn();
+
+    final url = Uri.parse(
+      '$_databaseUrl/users/$_uid/profile.json?auth=$_idToken',
+    );
+
+    final response = await http.put(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'uid': _uid,
+        'name': name,
+        'mobile': mobile,
+        'district': district,
+        'locality': locality,
+        'customer': customer,
+        'helper': helper,
+        'createdAt': DateTime.now().toUtc().toIso8601String(),
+      }),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Profile save failed: ${response.body}');
+    }
+  }
+
+  // Post a New Job / Help Request
+  static Future<String> createJob({
+    required String title,
+    required String description,
+    required String district,
+    required String locality,
+    required String budget,
+    required String duration,
+    required String dateTime,
+    required bool isJob,
+  }) async {
+    await ensureSignedIn();
+
+    final url = Uri.parse(
+      '$_databaseUrl/jobs.json?auth=$_idToken',
+    );
+
+    final response = await http.post(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'customerUid': _uid,
+        'title': title,
+        'description': description,
+        'district': district,
+        'locality': locality,
+        'budget': budget,
+        'duration': duration,
+        'dateTime': dateTime,
+        'isJob': isJob,
+        'status': 'open',
+        'createdAt': DateTime.now().toUtc().toIso8601String(),
+      }),
+    );
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode != 200) {
+      throw Exception('Job save failed: ${response.body}');
+    }
+
+    return data['name'];
+  }
+}
+
