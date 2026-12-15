@@ -1,58 +1,46 @@
-import 'firebase_service.dart';
 import 'package:flutter/material.dart';
+import 'firebase_service.dart';
 
 void main() => runApp(const PersonalHelpApp());
 
-const districts = [
-  'हरदोई','लखनऊ','शाहजहांपुर','सीतापुर','लखीमपुर खीरी',
-  'कानपुर नगर','कानपुर देहात','बरेली','उन्नाव','रायबरेली',
-  'फर्रुखाबाद','कन्नौज','आगरा','अलीगढ़','अयोध्या','आजमगढ़',
-  'प्रयागराज','वाराणसी','गोरखपुर','मेरठ','गाजियाबाद','नोएडा',
-  'मुरादाबाद','सुल्तानपुर','जौनपुर','अन्य जिला'
+const Color brand = Color(0xFF087E75);
+const Color ink = Color(0xFF172B2A);
+const Color canvas = Color(0xFFF5F7F7);
+
+const List<String> districts = [
+  'हरदोई','लखनऊ','शाहजहांपुर','सीतापुर','लखीमपुर खीरी','कानपुर नगर',
+  'कानपुर देहात','बरेली','उन्नाव','रायबरेली','फर्रुखाबाद','कन्नौज',
+  'आगरा','अलीगढ़','अयोध्या','आजमगढ़','प्रयागराज','वाराणसी','गोरखपुर',
+  'मेरठ','गाजियाबाद','नोएडा','मुरादाबाद','सुल्तानपुर','जौनपुर','अन्य जिला'
 ];
 
-class Service {
+class ServiceItem {
   final String name;
   final IconData icon;
-  const Service(this.name, this.icon);
+  final String description;
+  const ServiceItem(this.name, this.icon, this.description);
 }
 
-const services = [
-  Service('व्यक्तिगत सहायता', Icons.volunteer_activism),
-  Service('अस्पताल में सहायता', Icons.local_hospital),
-  Service('बुजुर्गों की देखभाल', Icons.elderly),
-  Service('बच्चों के काम', Icons.child_care),
-  Service('सामान की डिलीवरी', Icons.delivery_dining),
-  Service('खाना और टिफिन डिलीवरी', Icons.restaurant),
-  Service('दवा और राशन लाना', Icons.shopping_bag),
-  Service('ड्राइवर सेवा', Icons.drive_eta),
-  Service('बाइक और वाहन सेवा', Icons.two_wheeler),
-  Service('इलेक्ट्रिशियन', Icons.electrical_services),
-  Service('प्लंबर', Icons.plumbing),
-  Service('AC और कूलर मरम्मत', Icons.ac_unit),
-  Service('फ्रिज और वॉशिंग मशीन', Icons.kitchen),
-  Service('मोबाइल और कंप्यूटर', Icons.computer),
-  Service('घरेलू काम', Icons.home),
-  Service('सफाई सेवा', Icons.cleaning_services),
-  Service('खाना बनाने का काम', Icons.soup_kitchen),
-  Service('मजदूरी और निर्माण', Icons.construction),
-  Service('लोडिंग और अनलोडिंग', Icons.inventory),
-  Service('खेती और कृषि', Icons.agriculture),
-  Service('पशुपालन और डेयरी', Icons.pets),
-  Service('दुकान और ऑफिस कर्मचारी', Icons.store),
-  Service('गोदाम और फैक्ट्री काम', Icons.factory),
-  Service('यात्रा और सामान सहायता', Icons.luggage),
-  Service('शादी और कार्यक्रम', Icons.celebration),
-  Service('ब्यूटी और पर्सनल केयर', Icons.face),
-  Service('शिक्षा और ट्यूशन', Icons.school),
-  Service('सरकारी फॉर्म सहायता', Icons.description),
-  Service('दस्तावेज और ऑनलाइन काम', Icons.language),
-  Service('बिजनेस और प्रोफेशनल सेवा', Icons.business_center),
-  Service('पेंटिंग और वेल्डिंग', Icons.format_paint),
-  Service('बढ़ई और फर्नीचर', Icons.chair),
-  Service('गार्ड और सुरक्षा सेवा', Icons.security),
-  Service('ड्राइवर और डिलीवरी नौकरी', Icons.work),
-  Service('अन्य जरूरत - खुद लिखें', Icons.add_circle),
+const List<ServiceItem> serviceItems = [
+  ServiceItem('अस्पताल सहायता', Icons.local_hospital_outlined, 'मरीज की देखभाल और अस्पताल के काम'),
+  ServiceItem('बुजुर्गों की मदद', Icons.elderly_outlined, 'दैनिक जरूरतों में सहयोग'),
+  ServiceItem('सामान डिलीवरी', Icons.delivery_dining, 'घर या दुकान तक सामान पहुँचाना'),
+  ServiceItem('खरीदारी व घरेलू काम', Icons.shopping_bag_outlined, 'बाजार और रोजमर्रा के काम'),
+  ServiceItem('ड्राइवर सेवा', Icons.directions_car_outlined, 'जरूरत के अनुसार ड्राइवर'),
+  ServiceItem('बच्चों के काम', Icons.child_care_outlined, 'पिकअप, ड्रॉप और अन्य सहायता'),
+  ServiceItem('इलेक्ट्रिशियन', Icons.electrical_services_outlined, 'बिजली और वायरिंग का काम'),
+  ServiceItem('प्लंबर', Icons.plumbing_outlined, 'पानी की लाइन और फिटिंग'),
+  ServiceItem('AC / कूलर मरम्मत', Icons.ac_unit_outlined, 'कूलिंग उपकरणों की सर्विस'),
+  ServiceItem('घर की सफाई', Icons.cleaning_services_outlined, 'सफाई और व्यवस्थित करने में मदद'),
+  ServiceItem('खाना / टिफिन', Icons.restaurant_outlined, 'खाना पहुँचाना और टिफिन सेवा'),
+  ServiceItem('मजदूरी / लोडिंग', Icons.construction_outlined, 'मजदूरी, शिफ्टिंग और लोडिंग'),
+  ServiceItem('खेती के काम', Icons.agriculture_outlined, 'खेत और कृषि संबंधी सहायता'),
+  ServiceItem('वाहन संबंधी काम', Icons.two_wheeler_outlined, 'वाहन की छोटी-मोटी जरूरतें'),
+  ServiceItem('दुकान / ऑफिस काम', Icons.storefront_outlined, 'दुकान और कार्यालय में सहयोग'),
+  ServiceItem('मोबाइल / कंप्यूटर', Icons.devices_outlined, 'तकनीकी सहायता और सेटअप'),
+  ServiceItem('बढ़ई / पेंटर', Icons.handyman_outlined, 'लकड़ी, पेंट और मरम्मत'),
+  ServiceItem('यात्रा सहायता', Icons.luggage_outlined, 'यात्रा और सामान में मदद'),
+  ServiceItem('अन्य जरूरत', Icons.more_horiz, 'अपनी जरूरत लिखकर बताएँ'),
 ];
 
 class PersonalHelpApp extends StatelessWidget {
@@ -65,8 +53,17 @@ class PersonalHelpApp extends StatelessWidget {
       title: 'Personal Help',
       theme: ThemeData(
         useMaterial3: true,
-        colorSchemeSeed: Colors.teal,
-        scaffoldBackgroundColor: const Color(0xFFF3F8F7),
+        scaffoldBackgroundColor: canvas,
+        colorScheme: ColorScheme.fromSeed(seedColor: brand, primary: brand),
+        fontFamily: 'Roboto',
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE5ECEB))),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: brand, width: 1.5)),
+        ),
       ),
       home: const HomePage(),
     );
@@ -75,351 +72,280 @@ class PersonalHelpApp extends StatelessWidget {
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
-
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
-  String? district = 'हरदोई';
-  final area = TextEditingController();
-  final search = TextEditingController();
-  bool english = false;
-
-  String t(String hi, String en) => english ? en : hi;
+  String district = 'हरदोई';
+  String search = '';
+  final areaController = TextEditingController();
+  final searchController = TextEditingController();
 
   @override
   void dispose() {
-    area.dispose();
-    search.dispose();
+    areaController.dispose();
+    searchController.dispose();
     super.dispose();
   }
 
-  void openNeed({Service? service, bool job = false}) {
+  void openRegistration({String? service, bool helper = false}) {
     Navigator.push(context, MaterialPageRoute(
-      builder: (_) => NeedPage(
+      builder: (_) => RegistrationPage(
+        district: district,
+        locality: areaController.text.trim(),
+        initialHelper: helper,
         service: service,
-        district: district ?? '',
-        area: area.text,
-        job: job,
       ),
     ));
   }
 
   @override
   Widget build(BuildContext context) {
-    final filtered = services.where((s) =>
-      s.name.toLowerCase().contains(search.text.toLowerCase())).toList();
-
+    final filtered = serviceItems.where((s) => s.name.toLowerCase().contains(search.toLowerCase())).toList();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Personal Help',
-          style: TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: canvas,
+        surfaceTintColor: Colors.transparent,
+        titleSpacing: 18,
+        title: Row(children: [
+          Container(
+            height: 38, width: 38,
+            decoration: BoxDecoration(color: brand, borderRadius: BorderRadius.circular(12)),
+            child: const Icon(Icons.handshake_rounded, color: Colors.white),
+          ),
+          const SizedBox(width: 10),
+          const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Personal Help', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: ink)),
+            Text('आपकी मदद, आपके अपने शहर में', style: TextStyle(fontSize: 10, color: Colors.black54)),
+          ]),
+        ]),
         actions: [
           IconButton(
-            icon: const Icon(Icons.language),
-            tooltip: 'Language',
-            onPressed: () => setState(() => english = !english),
+            tooltip: 'रजिस्ट्रेशन',
+            onPressed: () => openRegistration(),
+            icon: const Icon(Icons.account_circle_outlined, color: ink, size: 27),
           ),
-          IconButton(
-            icon: const Icon(Icons.account_circle),
-            onPressed: () => Navigator.push(context,
-              MaterialPageRoute(builder: (_) => const RegistrationPage())),
-          ),
+          const SizedBox(width: 6),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: Colors.teal.shade700,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Column(children: [
-              const Icon(Icons.handshake, size: 48, color: Colors.white),
-              const SizedBox(height: 8),
-              Text(t('हर जरूरत में आपकी मदद',
-                'Help for every need'),
-                style: const TextStyle(
-                  color: Colors.white, fontSize: 25,
-                  fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Text(t('काम करवाएँ या काम पाकर कमाएँ',
-                'Get help or find work'),
-                style: const TextStyle(color: Colors.white)),
-            ]),
-          ),
-          const SizedBox(height: 18),
-          Card(child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(children: [
-              Text(t('अपना क्षेत्र चुनें','Choose your location'),
-                style: const TextStyle(fontSize: 18,
-                  fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                value: district,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: t('जिला','District'),
-                  border: const OutlineInputBorder()),
-                items: districts.map((d) =>
-                  DropdownMenuItem(value: d, child: Text(d))).toList(),
-                onChanged: (v) => setState(() => district = v),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [Color(0xFF075E59), Color(0xFF11998E)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                borderRadius: BorderRadius.circular(26),
+                boxShadow: [BoxShadow(color: brand.withOpacity(.18), blurRadius: 20, offset: const Offset(0, 9))],
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: area,
-                decoration: InputDecoration(
-                  labelText: t('गाँव / कस्बा / मोहल्ला',
-                    'Village / Town / Locality'),
-                  prefixIcon: const Icon(Icons.location_on),
-                  border: const OutlineInputBorder()),
-              ),
-            ]),
-          )),
-          const SizedBox(height: 18),
-          Text(t('आप क्या करना चाहते हैं?',
-            'What do you want to do?'),
-            style: const TextStyle(fontSize: 20,
-              fontWeight: FontWeight.bold)),
-          const SizedBox(height: 10),
-          Row(children: [
-            Expanded(child: FilledButton.icon(
-              onPressed: () => openNeed(),
-              icon: const Icon(Icons.person_search),
-              label: Text(t('मदद चाहिए','Get Help')),
-            )),
-            const SizedBox(width: 10),
-            Expanded(child: OutlinedButton.icon(
-              onPressed: () => Navigator.push(context,
-                MaterialPageRoute(
-                  builder: (_) => const RegistrationPage())),
-              icon: const Icon(Icons.work),
-              label: Text(t('काम चाहिए','Find Work')),
-            )),
-          ]),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () => openNeed(job: true),
-            icon: const Icon(Icons.post_add),
-            label: Text(t('नौकरी / काम पोस्ट करें',
-              'Post a Job / Work')),
-          ),
-          const SizedBox(height: 22),
-          Text(t('सभी सेवाएँ','All Services'),
-            style: const TextStyle(fontSize: 20,
-              fontWeight: FontWeight.bold)),
-          const SizedBox(height: 10),
-          TextField(
-            controller: search,
-            onChanged: (_) => setState(() {}),
-            decoration: InputDecoration(
-              hintText: t('सेवा खोजें...','Search services...'),
-              prefixIcon: const Icon(Icons.search),
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: filtered.length,
-            gridDelegate:
-              const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                childAspectRatio: 1.15,
-              ),
-            itemBuilder: (context, index) {
-              final item = filtered[index];
-              return Card(
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => openNeed(service: item),
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(item.icon, size: 34,
-                          color: Colors.teal),
-                        const SizedBox(height: 8),
-                        Text(item.name,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                  ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                  decoration: BoxDecoration(color: Colors.white.withOpacity(.16), borderRadius: BorderRadius.circular(30)),
+                  child: const Text('HELP WHEN YOU NEED IT', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1)),
                 ),
-              );
-            },
-          ),
-          const SizedBox(height: 18),
-          const Text(
-            'Personal Help - शुरुआत हरदोई से, आगे पूरे भारत में।',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black54),
-          ),
-        ],
+                const SizedBox(height: 15),
+                const Text('हर जरूरत में\nआपके साथ मददगार', style: TextStyle(color: Colors.white, fontSize: 27, height: 1.2, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 9),
+                Text('घर, अस्पताल, बाजार या काम की जगह — अपनी जरूरत के अनुसार मदद पाएँ।',
+                  style: TextStyle(color: Colors.white.withOpacity(.9), fontSize: 13, height: 1.5)),
+                const SizedBox(height: 18),
+                Row(children: [
+                  Expanded(child: _HeroButton(label: 'मुझे मदद चाहिए', icon: Icons.search, onTap: () => openRegistration())),
+                  const SizedBox(width: 10),
+                  Expanded(child: _HeroButton(label: 'मुझे काम चाहिए', icon: Icons.work_outline, onTap: () => openRegistration(helper: true), outlined: true)),
+                ]),
+              ]),
+            ),
+            const SizedBox(height: 22),
+            const _SectionHeading(title: 'अपना क्षेत्र चुनें', subtitle: 'आपके आसपास उपलब्ध मदद देखने के लिए'),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                child: DropdownButtonFormField<String>(
+                  value: district,
+                  isExpanded: true,
+                  decoration: const InputDecoration(prefixIcon: Icon(Icons.location_city_outlined), labelText: 'जिला'),
+                  items: districts.map((d) => DropdownMenuItem(value: d, child: Text(d, overflow: TextOverflow.ellipsis))).toList(),
+                  onChanged: (v) => setState(() => district = v ?? district),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(child: TextField(controller: areaController, decoration: const InputDecoration(prefixIcon: Icon(Icons.place_outlined), labelText: 'मोहल्ला / गाँव'))),
+            ]),
+            const SizedBox(height: 24),
+            const _SectionHeading(title: 'किस काम के लिए मदद चाहिए?', subtitle: 'सेवा चुनें और अपनी जरूरत बताएँ'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: searchController,
+              onChanged: (v) => setState(() => search = v),
+              decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'सेवा खोजें जैसे ड्राइवर, अस्पताल...'),
+            ),
+            const SizedBox(height: 14),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: filtered.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: .88),
+              itemBuilder: (context, index) {
+                final item = filtered[index];
+                return InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(
+                    builder: (_) => NeedPage(service: item.name, district: district, locality: areaController.text.trim()),
+                  )),
+                  child: Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFE8EEEE))),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Container(height: 43, width: 43, decoration: BoxDecoration(color: const Color(0xFFE8F5F3), borderRadius: BorderRadius.circular(14)), child: Icon(item.icon, color: brand, size: 23)),
+                      const SizedBox(height: 9),
+                      Text(item.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ink)),
+                    ]),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 22),
+            Container(
+              padding: const EdgeInsets.all(17),
+              decoration: BoxDecoration(color: const Color(0xFFEAF4F3), borderRadius: BorderRadius.circular(20)),
+              child: const Row(children: [
+                Icon(Icons.verified_user_outlined, color: brand, size: 28),
+                SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('सुरक्षा और भरोसा', style: TextStyle(fontWeight: FontWeight.w800, color: ink)),
+                  SizedBox(height: 3),
+                  Text('आपकी निजी जानकारी सार्वजनिक रूप से नहीं दिखाई जानी चाहिए।', style: TextStyle(fontSize: 12, color: Colors.black54, height: 1.4)),
+                ])),
+              ]),
+            ),
+            const SizedBox(height: 18),
+            const Center(child: Text('शुरुआत हरदोई से, सेवा क्षेत्र पूरे उत्तर प्रदेश तक', textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.black45))),
+          ],
+        ),
       ),
     );
   }
 }
 
+class _HeroButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool outlined;
+  const _HeroButton({required this.label, required this.icon, required this.onTap, this.outlined = false});
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    onPressed: onTap,
+    icon: Icon(icon, size: 17),
+    label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+    style: OutlinedButton.styleFrom(
+      foregroundColor: outlined ? Colors.white : brand,
+      backgroundColor: outlined ? Colors.white.withOpacity(.12) : Colors.white,
+      side: BorderSide(color: outlined ? Colors.white.withOpacity(.55) : Colors.white),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+  );
+}
+
+class _SectionHeading extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  const _SectionHeading({required this.title, required this.subtitle});
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: ink)),
+    const SizedBox(height: 3),
+    Text(subtitle, style: const TextStyle(fontSize: 11, color: Colors.black54)),
+  ]);
+}
+
 class NeedPage extends StatefulWidget {
-  final Service? service;
+  final String service;
   final String district;
-  final String area;
-  final bool job;
-
-  const NeedPage({
-    super.key,
-    this.service,
-    required this.district,
-    required this.area,
-    this.job = false,
-  });
-
+  final String locality;
+  const NeedPage({super.key, required this.service, required this.district, required this.locality});
   @override
   State<NeedPage> createState() => _NeedPageState();
 }
 
 class _NeedPageState extends State<NeedPage> {
   final details = TextEditingController();
-  final date = TextEditingController();
+  final dateTime = TextEditingController();
   final duration = TextEditingController();
   final budget = TextEditingController();
-  final overtime = TextEditingController();
-  String? preference;
-  String jobType = 'दैनिक';
-
+  final area = TextEditingController();
+  String preference = 'कोई भी मददगार';
+  @override
+  void initState() {
+    super.initState();
+    area.text = widget.locality;
+  }
   @override
   void dispose() {
-    details.dispose();
-    date.dispose();
-    duration.dispose();
-    budget.dispose();
-    overtime.dispose();
+    details.dispose(); dateTime.dispose(); duration.dispose(); budget.dispose(); area.dispose();
     super.dispose();
   }
-
   @override
-  Widget build(BuildContext context) {
-    final title = widget.job ? 'काम / नौकरी पोस्ट करें' :
-      (widget.service?.name ?? 'अपनी जरूरत लिखें');
-
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text('क्षेत्र: ${widget.district} ${widget.area}',
-            style: const TextStyle(color: Colors.black54)),
-          const SizedBox(height: 14),
-          TextField(
-            controller: details,
-            minLines: 4,
-            maxLines: 6,
-            decoration: const InputDecoration(
-              labelText: 'काम या जरूरत का पूरा विवरण',
-              hintText: 'क्या काम है, कहाँ करना है और क्या सहायता चाहिए?',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (widget.job)
-            DropdownButtonFormField<String>(
-              value: jobType,
-              decoration: const InputDecoration(
-                labelText: 'काम का प्रकार',
-                border: OutlineInputBorder()),
-              items: ['दैनिक','पार्ट-टाइम','फुल-टाइम',
-                'महीने का','स्थायी'].map((v) =>
-                DropdownMenuItem(value: v, child: Text(v))).toList(),
-              onChanged: (v) => setState(() => jobType = v!),
-            ),
-          if (!widget.job) ...[
-            TextField(
-              controller: date,
-              decoration: const InputDecoration(
-                labelText: 'काम की तारीख और समय',
-                hintText: 'जैसे 15 दिसंबर, सुबह 10 बजे',
-                border: OutlineInputBorder()),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: duration,
-              decoration: const InputDecoration(
-                labelText: 'कितने घंटे के लिए मदद चाहिए?',
-                border: OutlineInputBorder()),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: overtime,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'अतिरिक्त समय का शुल्क (₹ प्रति घंटा)',
-                border: OutlineInputBorder()),
-            ),
-          ],
-          const SizedBox(height: 12),
-          TextField(
-            controller: budget,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'बजट / भुगतान (₹)',
-              border: OutlineInputBorder()),
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            value: preference,
-            decoration: const InputDecoration(
-              labelText: 'मददगार की पसंद',
-              border: OutlineInputBorder()),
-            items: ['कोई भी','महिला मददगार','पुरुष मददगार']
-              .map((v) => DropdownMenuItem(
-                value: v, child: Text(v))).toList(),
-            onChanged: (v) => setState(() => preference = v),
-          ),
-          const SizedBox(height: 18),
-          FilledButton(
-            onPressed: () {
-              if (details.text.trim().isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('कृपया काम का विवरण लिखें।')));
-                return;
-              }
-              Navigator.push(context, MaterialPageRoute(
-                builder: (_) => const RegistrationPage()));
-            },
-            child: const Text('आगे बढ़ें और रजिस्ट्रेशन करें'),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'नोट: यह फॉर्म अभी नमूना है। जानकारी सर्वर पर सेव नहीं होती। '
-            'ऑनलाइन बुकिंग और भुगतान जोड़ना अगला चरण है।',
-            style: TextStyle(fontSize: 12, color: Colors.black54)),
-        ],
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('अपनी जरूरत बताएँ'), backgroundColor: canvas),
+    body: ListView(padding: const EdgeInsets.all(18), children: [
+      Text(widget.service, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: ink)),
+      const SizedBox(height: 5),
+      Text('${widget.district} में मदद की रिक्वेस्ट तैयार करें', style: const TextStyle(color: Colors.black54)),
+      const SizedBox(height: 20),
+      TextField(controller: details, maxLines: 4, decoration: const InputDecoration(labelText: 'काम का पूरा विवरण *', hintText: 'आपको किस तरह की मदद चाहिए?')),
+      const SizedBox(height: 12),
+      TextField(controller: area, decoration: const InputDecoration(labelText: 'मोहल्ला / गाँव')),
+      const SizedBox(height: 12),
+      TextField(controller: dateTime, decoration: const InputDecoration(labelText: 'कब मदद चाहिए?', hintText: 'जैसे 16 दिसंबर, सुबह 10 बजे')),
+      const SizedBox(height: 12),
+      TextField(controller: duration, decoration: const InputDecoration(labelText: 'कितने समय के लिए?', hintText: 'जैसे 2 घंटे')),
+      const SizedBox(height: 12),
+      TextField(controller: budget, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'आपका अनुमानित बजट (₹)', hintText: 'वैकल्पिक')),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        value: preference,
+        decoration: const InputDecoration(labelText: 'मददगार की पसंद'),
+        items: const ['कोई भी मददगार','महिला मददगार','पुरुष मददगार'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
+        onChanged: (v) => setState(() => preference = v ?? preference),
       ),
-    );
-  }
+      const SizedBox(height: 20),
+      FilledButton.icon(
+        onPressed: () {
+          if (details.text.trim().isEmpty) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('कृपया काम का विवरण लिखें।')));
+            return;
+          }
+          Navigator.push(context, MaterialPageRoute(builder: (_) => RegistrationPage(
+            district: widget.district, locality: area.text.trim(), initialHelper: false, service: widget.service,
+          )));
+        },
+        icon: const Icon(Icons.arrow_forward),
+        label: const Text('आगे बढ़ें और रजिस्ट्रेशन करें'),
+        style: FilledButton.styleFrom(backgroundColor: brand, padding: const EdgeInsets.symmetric(vertical: 16)),
+      ),
+      const SizedBox(height: 10),
+      const Text('नोट: इस स्क्रीन पर अभी रिक्वेस्ट Firebase में सेव नहीं होती। रजिस्ट्रेशन के बाद वास्तविक बुकिंग सुविधा जोड़नी बाकी है।', style: TextStyle(fontSize: 11, color: Colors.black54)),
+    ]),
+  );
 }
 
 class RegistrationPage extends StatefulWidget {
-  const RegistrationPage({super.key});
-
+  final String district;
+  final String locality;
+  final bool initialHelper;
+  final String? service;
+  const RegistrationPage({super.key, required this.district, required this.locality, this.initialHelper = false, this.service});
   @override
   State<RegistrationPage> createState() => _RegistrationPageState();
 }
 
 class _RegistrationPageState extends State<RegistrationPage> {
-  final formKey = GlobalKey<FormState>();
   final name = TextEditingController();
   final mobile = TextEditingController();
   final locality = TextEditingController();
@@ -427,114 +353,25 @@ class _RegistrationPageState extends State<RegistrationPage> {
   bool customer = true;
   bool helper = false;
   bool consent = false;
+  bool saving = false;
 
   @override
-  void dispose() {
-    name.dispose();
-    mobile.dispose();
-    locality.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    district = widget.district;
+    locality.text = widget.locality;
+    helper = widget.initialHelper;
+    customer = !widget.initialHelper;
   }
-
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('रजिस्ट्रेशन')),
-      body: Form(
-        key: formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            const Text('एक अकाउंट से दोनों काम कर सकते हैं',
-              style: TextStyle(fontSize: 20,
-                fontWeight: FontWeight.bold)),
-            const SizedBox(height: 14),
-            TextFormField(
-              controller: name,
-              decoration: const InputDecoration(
-                labelText: 'पूरा नाम',
-                border: OutlineInputBorder()),
-              validator: (v) =>
-                v == null || v.trim().isEmpty ? 'नाम लिखें' : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: mobile,
-              keyboardType: TextInputType.phone,
-              maxLength: 10,
-              decoration: const InputDecoration(
-                labelText: 'मोबाइल नंबर',
-                border: OutlineInputBorder()),
-              validator: (v) =>
-                v == null ||
-                !RegExp(r'^[6-9][0-9]{9}$').hasMatch(v)
-                  ? 'सही 10 अंकों का नंबर लिखें' : null,
-            ),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              value: district,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'जिला चुनें',
-                border: OutlineInputBorder()),
-              items: districts.map((d) =>
-                DropdownMenuItem(value: d, child: Text(d))).toList(),
-              onChanged: (v) => setState(() => district = v),
-              validator: (v) => v == null ? 'जिला चुनें' : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: locality,
-              decoration: const InputDecoration(
-                labelText: 'गाँव / कस्बा / मोहल्ला',
-                border: OutlineInputBorder()),
-              validator: (v) =>
-                v == null || v.trim().isEmpty
-                  ? 'अपना क्षेत्र लिखें' : null,
-            ),
-            const SizedBox(height: 14),
-            CheckboxListTile(
-              value: customer,
-              onChanged: (v) =>
-                setState(() => customer = v ?? false),
-              title: const Text('मुझे काम करवाना है - ग्राहक'),
-            ),
-            CheckboxListTile(
-              value: helper,
-              onChanged: (v) =>
-                setState(() => helper = v ?? false),
-              title: const Text('मुझे काम करना है - मददगार'),
-            ),
-            CheckboxListTile(
-              value: consent,
-              onChanged: (v) =>
-                setState(() => consent = v ?? false),
-              title: const Text('मैं अपनी जानकारी देने की सहमति देता/देती हूँ'),
-            ),
-            const SizedBox(height: 16),
-            
-FilledButton(
-  onPressed: () async {
-    if (!formKey.currentState!.validate()) return;
+  void dispose() { name.dispose(); mobile.dispose(); locality.dispose(); super.dispose(); }
 
-    if (!customer && !helper) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('कम से कम एक भूमिका चुनें।'),
-        ),
-      );
+  Future<void> submit() async {
+    if (name.text.trim().isEmpty || mobile.text.trim().length != 10 || locality.text.trim().isEmpty || !(customer || helper) || !consent) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('कृपया सभी जरूरी जानकारी सही भरें और सहमति दें।')));
       return;
     }
-
-    if (!consent) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('कृपया सहमति दें।'),
-        ),
-      );
-      return;
-    }
-
+    setState(() => saving = true);
     try {
       await FirebaseService.saveProfile(
         name: name.text.trim(),
@@ -544,47 +381,52 @@ FilledButton(
         customer: customer,
         helper: helper,
       );
-
       if (!mounted) return;
-
-      showDialog(
-        context: context,
-        builder: (_) => AlertDialog(
-          title: const Text('रजिस्ट्रेशन सफल'),
-          content: const Text(
-            'आपकी जानकारी Firebase में सेव हो गई है।',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                Navigator.pop(context);
-              },
-              child: const Text('ठीक है'),
-            ),
-          ],
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('रजिस्ट्रेशन जानकारी Firebase में सेव हो गई।')));
+      Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('जानकारी सेव नहीं हुई: $e'),
-        ),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('सेव नहीं हुआ: $e')));
+    } finally {
+      if (mounted) setState(() => saving = false);
     }
-  },
-  child: const Text('रजिस्ट्रेशन फॉर्म जाँचें'),
-),
-
-            const SizedBox(height: 12),
-            const Text(
-              'सुरक्षा: अभी आधार नंबर, बैंक विवरण, OTP या पूरा घर का पता न भरें।',
-              style: TextStyle(fontSize: 12, color: Colors.black54)),
-          ],
-        ),
-      ),
-    );
   }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('रजिस्ट्रेशन'), backgroundColor: canvas),
+    body: ListView(padding: const EdgeInsets.all(18), children: [
+      const Text('Personal Help से जुड़ें', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: ink)),
+      const SizedBox(height: 5),
+      const Text('अपनी जानकारी भरें। आपकी निजी जानकारी सार्वजनिक प्रोफाइल में नहीं दिखनी चाहिए।', style: TextStyle(color: Colors.black54, height: 1.4)),
+      const SizedBox(height: 20),
+      TextField(controller: name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'पूरा नाम *', prefixIcon: Icon(Icons.person_outline))),
+      const SizedBox(height: 12),
+      TextField(controller: mobile, keyboardType: TextInputType.phone, maxLength: 10, decoration: const InputDecoration(labelText: 'मोबाइल नंबर *', prefixIcon: Icon(Icons.phone_outlined), counterText: '')),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<String>(
+        value: district,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'जिला *', prefixIcon: Icon(Icons.location_city_outlined)),
+        items: districts.map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
+        onChanged: (v) => setState(() => district = v),
+      ),
+      const SizedBox(height: 12),
+      TextField(controller: locality, decoration: const InputDecoration(labelText: 'मोहल्ला / गाँव *', prefixIcon: Icon(Icons.place_outlined))),
+      const SizedBox(height: 18),
+      const Text('आप किस रूप में जुड़ना चाहते हैं?', style: TextStyle(fontWeight: FontWeight.w800, color: ink)),
+      CheckboxListTile(value: customer, onChanged: (v) => setState(() => customer = v ?? false), contentPadding: EdgeInsets.zero, title: const Text('मुझे मदद चाहिए (ग्राहक)'), activeColor: brand),
+      CheckboxListTile(value: helper, onChanged: (v) => setState(() => helper = v ?? false), contentPadding: EdgeInsets.zero, title: const Text('मैं मददगार बनकर काम करना चाहता/चाहती हूँ'), activeColor: brand),
+      if (widget.service != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('चुनी गई सेवा: ${widget.service}', style: const TextStyle(color: brand, fontWeight: FontWeight.w700))),
+      CheckboxListTile(value: consent, onChanged: (v) => setState(() => consent = v ?? false), contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, title: const Text('मैं दी गई जानकारी के उपयोग से सहमत हूँ।', style: TextStyle(fontSize: 12)), activeColor: brand),
+      const SizedBox(height: 12),
+      FilledButton(
+        onPressed: saving ? null : submit,
+        style: FilledButton.styleFrom(backgroundColor: brand, padding: const EdgeInsets.symmetric(vertical: 16)),
+        child: saving ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('रजिस्ट्रेशन सेव करें'),
+      ),
+      const SizedBox(height: 12),
+      const Text('महत्वपूर्ण: यह अभी बेसिक प्रोफाइल सेव करता है। मोबाइल OTP सत्यापन, मददगार की सार्वजनिक सुरक्षित प्रोफाइल और बुकिंग सिस्टम अगला चरण है।', style: TextStyle(fontSize: 11, color: Colors.black54, height: 1.4)),
+    ]),
+  );
 }
