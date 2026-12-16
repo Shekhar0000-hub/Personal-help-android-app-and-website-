@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'firebase_service.dart';
 
 void main() => runApp(const PersonalHelpApp());
+const Color brand = Color(0xFF172B4D);
+const Color ink = Color(0xFF172B4D);
+const Color canvas = Color(0xFFF7F3E9);
 
-const Color brand = Color(0xFF087E75);
-const Color ink = Color(0xFF172B2A);
-const Color canvas = Color(0xFFF5F7F7);
 
 const List<String> districts = [
   'हरदोई','लखनऊ','शाहजहांपुर','सीतापुर','लखीमपुर खीरी','कानपुर नगर',
