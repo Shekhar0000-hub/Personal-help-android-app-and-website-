@@ -136,7 +136,7 @@ class _HomePageState extends State<HomePage> {
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF075E59), Color(0xFF11998E)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                gradient: const LinearGradient(colors: [Color(0xFF172B4D), Color(0xFF344F78)], begin: Alignment.topLeft, end: Alignment.bottomRight),
                 borderRadius: BorderRadius.circular(26),
                 boxShadow: [BoxShadow(color: brand.withOpacity(.18), blurRadius: 20, offset: const Offset(0, 9))],
               ),
