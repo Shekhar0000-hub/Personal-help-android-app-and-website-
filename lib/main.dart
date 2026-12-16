@@ -211,7 +211,7 @@ class _HomePageState extends State<HomePage> {
             const SizedBox(height: 22),
             Container(
               padding: const EdgeInsets.all(17),
-              decoration: BoxDecoration(color: const Color(0xFFEAF4F3), borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: const Color(0xFFF0E9D9) , borderRadius: BorderRadius.circular(20)),
               child: const Row(children: [
                 Icon(Icons.verified_user_outlined, color: brand, size: 28),
                 SizedBox(width: 12),
