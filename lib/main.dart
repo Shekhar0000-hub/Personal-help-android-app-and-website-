@@ -316,15 +316,52 @@ class _NeedPageState extends State<NeedPage> {
       ),
       const SizedBox(height: 20),
       FilledButton.icon(
-        onPressed: () {
-          if (details.text.trim().isEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('कृपया काम का विवरण लिखें।')));
-            return;
-          }
-          Navigator.push(context, MaterialPageRoute(builder: (_) => RegistrationPage(
-            district: widget.district, locality: area.text.trim(), initialHelper: false, service: widget.service,
-          )));
-        },
+        onPressed: () async {
+  if (details.text.trim().isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('कृपया अपनी जरूरत लिखें।')),
+    );
+    return;
+  }
+
+  final registered = await Navigator.push<bool>(
+    context,
+    MaterialPageRoute(
+      builder: (_) => RegistrationPage(
+        district: widget.district,
+        locality: area.text.trim(),
+        initialHelper: false,
+        service: widget.service,
+      ),
+    ),
+  );
+
+  if (registered != true || !mounted) return;
+
+  try {
+     await FirebaseService.createJob(
+      title: widget.service,
+      description: details.text.trim(),
+      district: widget.district,
+      locality: area.text.trim(),
+      budget: budget.text.trim(),
+      duration: duration.text.trim(),
+      dateTime: dateTime.text.trim(),
+      isJob: false,
+    );
+
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('आपकी रिक्वेस्ट Firebase में सेव हो गई।')),
+    );
+    Navigator.pop(context);
+  } catch (e) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('रिक्वेस्ट सेव नहीं हुई: $e')),
+    );
+  }
+},
         icon: const Icon(Icons.arrow_forward),
         label: const Text('आगे बढ़ें और रजिस्ट्रेशन करें'),
         style: FilledButton.styleFrom(backgroundColor: brand, padding: const EdgeInsets.symmetric(vertical: 16)),
