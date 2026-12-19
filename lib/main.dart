@@ -383,7 +383,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('रजिस्ट्रेशन जानकारी Firebase में सेव हो गई।')));
-      Navigator.pop(context);
+      Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('सेव नहीं हुआ: $e')));
