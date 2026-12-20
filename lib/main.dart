@@ -5,7 +5,7 @@ void main() => runApp(const PersonalHelpApp());
 const Color brand = Color(0xFF172B4D);
 const Color ink = Color(0xFF172B4D);
 const Color canvas = Color(0xFFF7F3E9);
-
+bool profileRegistered = false;
 
 const List<String> districts = [
   'हरदोई','लखनऊ','शाहजहांपुर','सीतापुर','लखीमपुर खीरी','कानपुर नगर',
@@ -286,30 +286,75 @@ class _NeedPageState extends State<NeedPage> {
     area.text = widget.locality;
   }
   @override
-  void dispose() {
-    details.dispose(); dateTime.dispose(); duration.dispose(); budget.dispose(); area.dispose();
-    super.dispose();
-  }
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('अपनी जरूरत बताएँ'), backgroundColor: canvas),
-    body: ListView(padding: const EdgeInsets.all(18), children: [
-      Text(widget.service, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: ink)),
+  
+@override
+void dispose() {
+  details.dispose();
+  dateTime.dispose();
+  duration.dispose();
+  budget.dispose();
+  area.dispose();
+  super.dispose();
+}
+
+@override
+Widget build(BuildContext context) => Scaffold(
+  appBar: AppBar(
+    title: const Text('अपनी जरूरत बताएँ'),
+    backgroundColor: canvas,
+  ),
+  body: ListView(
+    padding: const EdgeInsets.all(18),
+    children: [
+      Text(
+        widget.service,
+        style: const TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          color: ink,
+        ),
+      ),
       const SizedBox(height: 5),
-      Text('${widget.district} में मदद की रिक्वेस्ट तैयार करें', style: const TextStyle(color: Colors.black54)),
+      Text(
+        '${widget.district} में मदद की रिक्वेस्ट तैयार करें',
+        style: const TextStyle(color: Colors.black54),
+      ),
       const SizedBox(height: 20),
-      TextField(controller: details, maxLines: 4, decoration: const InputDecoration(labelText: 'काम का पूरा विवरण *', hintText: 'आपको किस तरह की मदद चाहिए?')),
+      TextField(
+        controller: details,
+        maxLines: 4,
+        decoration: const InputDecoration(
+          labelText: 'काम का पूरा विवरण *',
+          hintText: 'आपको किस तरह की मदद चाहिए?',
+        ),
+      ),
       const SizedBox(height: 12),
-      TextField(controller: area, decoration: const InputDecoration(labelText: 'मोहल्ला / गाँव')),
+      TextField(
+        controller: area,
+        decoration: const InputDecoration(labelText: 'मोहल्ला / गाँव'),
+      ),
       const SizedBox(height: 12),
-      TextField(controller: dateTime, decoration: const InputDecoration(labelText: 'कब मदद चाहिए?', hintText: 'जैसे 16 दिसंबर, सुबह 10 बजे')),
+      TextField(
+        controller: dateTime,
+        decoration: const InputDecoration(labelText: 'कब मदद चाहिए?'),
+      ),
       const SizedBox(height: 12),
-      TextField(controller: duration, decoration: const InputDecoration(labelText: 'कितने समय के लिए?', hintText: 'जैसे 2 घंटे')),
+      TextField(
+        controller: duration,
+        decoration: const InputDecoration(labelText: 'कितने समय के लिए?'),
+      ),
       const SizedBox(height: 12),
-      TextField(controller: budget, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'आपका अनुमानित बजट (₹)', hintText: 'वैकल्पिक')),
+      TextField(
+        controller: budget,
+        keyboardType: TextInputType.number,
+        decoration: const InputDecoration(
+          labelText: 'आपका अनुमानित बजट (₹)',
+        ),
+      ),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
         value: preference,
+
         decoration: const InputDecoration(labelText: 'मददगार की पसंद'),
         items: const ['कोई भी मददगार','महिला मददगार','पुरुष मददगार'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
         onChanged: (v) => setState(() => preference = v ?? preference),
@@ -323,7 +368,7 @@ class _NeedPageState extends State<NeedPage> {
     );
     return;
   }
-
+if (!profileRegistered) {
   final registered = await Navigator.push<bool>(
     context,
     MaterialPageRoute(
@@ -337,6 +382,7 @@ class _NeedPageState extends State<NeedPage> {
   );
 
   if (registered != true || !mounted) return;
+}
 
   try {
      await FirebaseService.createJob(
