@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "26800180303",
+    "firebase_url": "https://personal-help-8002c-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "personal-help-8002c",
+    "storage_bucket": "personal-help-8002c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:26800180303:android:e9c2b11601a7380504ee3a",
+        "android_client_info": {
+          "package_name": "com.personalhelp.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBM-a9rlZgDpIjqI3npsLf3dcK7nRq2KM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
