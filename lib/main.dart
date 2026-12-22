@@ -102,7 +102,24 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final filtered = serviceItems.where((s) => s.name.toLowerCase().contains(search.toLowerCase())).toList();
+    final searchAliases = {
+  'ड्राइवर सेवा': 'driver driving car चालक',
+  'अस्पताल सहायता': 'hospital patient',
+  'बुजुर्गों की मदद': 'elderly old age',
+  'सामान डिलीवरी': 'delivery parcel',
+  'खरीदारी व घरेलू काम': 'shopping home',
+  'इलेक्ट्रिशियन': 'electrician electrical',
+  'प्लंबर': 'plumber plumbing',
+  'घर की सफाई': 'cleaning',
+  'खाना / टिफिन': 'food tiffin',
+  'खेती के काम': 'farming agriculture',
+};
+
+final filtered = serviceItems.where((s) {
+  final keywords = searchAliases[s.name] ?? '';
+  final searchable = '${s.name} ${s.description} $keywords'.toLowerCase();
+  return searchable.contains(search.trim().toLowerCase());
+}).toList();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: canvas,
