@@ -397,8 +397,9 @@ if (!profileRegistered) {
       ),
     ),
   );
-
-  if (registered != true || !mounted) return;
+if (registered != true || !mounted) return;
+profileRegistered = true;
+ 
 }
 
   try {
