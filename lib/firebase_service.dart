@@ -93,6 +93,7 @@ class FirebaseService {
     required String budget,
     required String duration,
     required String dateTime,
+    required String preference,
     required bool isJob,
   }) async {
     await ensureSignedIn();
@@ -113,6 +114,7 @@ class FirebaseService {
         'budget': budget,
         'duration': duration,
         'dateTime': dateTime,
+        'helperPreference': preference,
         'isJob': isJob,
         'status': 'open',
         'createdAt': DateTime.now().toUtc().toIso8601String(),
