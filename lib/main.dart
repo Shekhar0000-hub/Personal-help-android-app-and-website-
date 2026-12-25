@@ -564,66 +564,68 @@ class _NeedPageState extends State<NeedPage> {
     super.dispose();
   }
 
-  Future<void> submitJob() async {
-    if (details.text.trim().isEmpty || area.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('कृपया काम का विवरण और अपना क्षेत्र भरें।'),
-        ),
-      );
-      return;
-    }
-
-    if (!profileRegistered) {
-      final registered = await Navigator.push<bool>(
-        context,
-        MaterialPageRoute(
-          builder: (_) => RegistrationPage(
-            district: widget.district,
-            locality: area.text.trim(),
-            initialHelper: false,
-            service: widget.service,
-          ),
-        ),
-      );
-
-      if (!mounted || registered != true) return;
-      profileRegistered = true;
-    }
-
-    setState(() => saving = true);
-
-    try {
-      await FirebaseService.createJob(
-        title: widget.service,
-        description: details.text.trim(),
-        district: widget.district,
-        locality: area.text.trim(),
-        budget: budget.text.trim(),
-        duration: duration.text.trim(),
-        dateTime: dateTime.text.trim(),
-        isJob: false,
-      );
-
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('आपकी रिक्वेस्ट Firebase में सेव हो गई।'),
-        ),
-      );
-
-      Navigator.pop(context);
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('रिक्वेस्ट सेव नहीं हुई: $e')),
-      );
-    } finally {
-      if (mounted) setState(() => saving = false);
-    }
+  
+Future<void> submitJob() async {
+  if (details.text.trim().isEmpty || area.text.trim().isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('कृपया काम का विवरण और अपना क्षेत्र भरें।'),
+      ),
+    );
+    return;
   }
+
+  if (!profileRegistered) {
+    final registered = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RegistrationPage(
+          district: widget.district,
+          locality: area.text.trim(),
+          initialHelper: false,
+          service: widget.service,
+        ),
+      ),
+    );
+
+    if (!mounted || registered != true) return;
+    profileRegistered = true;
+  }
+
+  setState(() => saving = true);
+
+  try {
+    final jobId = await FirebaseService.createJob(
+      title: widget.service,
+      description: details.text.trim(),
+      district: widget.district,
+      locality: area.text.trim(),
+      budget: budget.text.trim(),
+      duration: duration.text.trim(),
+      dateTime: dateTime.text.trim(),
+      preference: preference,
+      isJob: false,
+    );
+
+    if (!mounted) return;
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => JobSubmittedPage(jobId: jobId),
+      ),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('रिक्वेस्ट सेव नहीं हुई: $e')),
+    );
+  } finally {
+    if (mounted) setState(() => saving = false);
+  }
+}
+
 
   @override
   Widget build(BuildContext context) {
