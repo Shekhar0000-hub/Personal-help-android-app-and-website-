@@ -1247,6 +1247,106 @@ class _HelperRequestsPageState extends State<HelperRequestsPage> {
     );
   }
 }
+
+class HelperListPage extends StatefulWidget {
+  final String district;
+
+  const HelperListPage({
+    super.key,
+    required this.district,
+  });
+
+  @override
+  State<HelperListPage> createState() => _HelperListPageState();
+}
+
+class _HelperListPageState extends State<HelperListPage> {
+  late Future<List<Map<String, dynamic>>> helpersFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    helpersFuture = FirebaseService.fetchHelpers(
+      district: widget.district,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('उपलब्ध मददगार'),
+      ),
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: helpersFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return Center(
+              child: Text('मददगारों की सूची नहीं खुली: ${snapshot.error}'),
+            );
+          }
+
+          final helpers = snapshot.data ?? [];
+
+          if (helpers.isEmpty) {
+            return const Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'अभी इस जिले में कोई उपलब्ध मददगार नहीं है।',
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
+
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: helpers.length,
+            itemBuilder: (context, index) {
+              final helper = helpers[index];
+
+              return Card(
+                color: Colors.white,
+                margin: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  leading: const CircleAvatar(
+                    backgroundColor: paleRose,
+                    child: Icon(
+                      Icons.person,
+                      color: brand,
+                    ),
+                  ),
+                  title: Text(
+                    helper['name']?.toString() ?? 'मददगार',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: ink,
+                    ),
+                  ),
+                  subtitle: Text(
+                    '${helper['district'] ?? ''} • ${helper['locality'] ?? ''}',
+                  ),
+                  trailing: const Icon(
+                    Icons.check_circle_outline,
+                    color: Colors.green,
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
 class JobSubmittedPage extends StatelessWidget {
   final String jobId;
 
