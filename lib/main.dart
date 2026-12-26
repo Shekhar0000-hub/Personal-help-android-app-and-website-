@@ -1095,10 +1095,43 @@ class _HelperRequestsPageState extends State<HelperRequestsPage> {
             ],
           ),
         ),
-        actions: [
+                actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('बंद करें'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final jobId = job['id']?.toString() ?? '';
+
+              if (jobId.isEmpty) return;
+
+              try {
+                await FirebaseService.acceptJob(jobId: jobId);
+
+                if (!context.mounted) return;
+                Navigator.pop(context);
+
+                ScaffoldMessenger.of(this.context).showSnackBar(
+                  const SnackBar(
+                    content: Text('काम सफलतापूर्वक स्वीकार हो गया।'),
+                  ),
+                );
+
+                setState(() {
+                  jobsFuture = FirebaseService.fetchOpenJobs(
+                    district: selectedDistrict,
+                  );
+                });
+              } catch (e) {
+                if (!context.mounted) return;
+
+                ScaffoldMessenger.of(this.context).showSnackBar(
+                  SnackBar(content: Text('काम स्वीकार नहीं हुआ: $e')),
+                );
+              }
+            },
+            child: const Text('काम स्वीकार करें'),
           ),
         ],
       ),
