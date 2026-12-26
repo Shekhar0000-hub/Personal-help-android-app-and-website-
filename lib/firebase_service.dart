@@ -173,5 +173,30 @@ class FirebaseService {
 
     return jobs;
   }
+    static Future<void> acceptJob({
+    required String jobId,
+  }) async {
+    await ensureSignedIn();
+
+    final url = Uri.parse(
+      '$_databaseUrl/jobs/$jobId.json?auth=$_idToken',
+    );
+
+    final response = await http.patch(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'status': 'accepted',
+        'helperUid': _uid,
+        'acceptedAt': DateTime.now().toUtc().toIso8601String(),
+      }),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception(
+        'काम स्वीकार नहीं हुआ: ${response.body}',
+      );
+    }
+  }
 }
 
