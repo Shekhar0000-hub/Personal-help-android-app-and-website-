@@ -632,11 +632,13 @@ Future<void> submitJob() async {
     if (!mounted) return;
 
     Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => JobSubmittedPage(jobId: jobId),
-      ),
-    );
+  context,
+  MaterialPageRoute(
+    builder: (_) => HelperListPage(
+      district: widget.district,
+    ),
+  ),
+);
   } catch (e) {
     if (!mounted) return;
 
