@@ -82,8 +82,32 @@ class FirebaseService {
     if (response.statusCode != 200) {
       throw Exception('Profile save failed: ${response.body}');
     }
-  }
 
+    final publicUrl = Uri.parse(
+      '$_databaseUrl/publicHelpers/$_uid.json?auth=$_idToken',
+    );
+
+    if (helper) {
+      final publicResponse = await http.put(
+        publicUrl,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'uid': _uid,
+          'name': name,
+          'district': district,
+          'locality': locality,
+          'available': true,
+          'updatedAt': DateTime.now().millisecondsSinceEpoch,
+        }),
+      );
+
+      if (publicResponse.statusCode != 200) {
+        throw Exception('Helper profile save failed: ${publicResponse.body}');
+      }
+    } else {
+      await http.delete(publicUrl);
+    }
+  }
   // Post a New Job / Help Request
   static Future<String> createJob({
     required String title,
