@@ -145,7 +145,14 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-
+  void openHelperRequests() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const HelperRequestsPage(),
+      ),
+    );
+  }
   @override
   Widget build(BuildContext context) {
     final aliases = {
@@ -275,25 +282,24 @@ class _HomePageState extends State<HomePage> {
                           onTap: () => openNeed('अन्य जरूरत'),
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _HeroButton(
-                          label: 'मुझे काम चाहिए',
-                          icon: Icons.work_outline,
-                          outlined: true,
-                          onTap: () => openRegistration(helper: true),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 22),
-            const _SectionHeading(
+                      q(
               title: 'अपना क्षेत्र चुनें',
               subtitle: 'अपने आसपास मदद पाने के लिए',
             ),
+                                const SizedBox(height: 18),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: openHelperRequests,
+                      icon: const Icon(Icons.work_outline),
+                      label: const Text('मददगार के लिए उपलब्ध काम देखें'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: brand,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 15),
+                      ),
+                    ),
+                  ),        
             const SizedBox(height: 12),
             Row(
               children: [
@@ -1020,6 +1026,178 @@ class _RegistrationPageState extends State<RegistrationPage> {
   }
 }
 
+class HelperRequestsPage extends StatefulWidget {
+  const HelperRequestsPage({super.key});
+
+  @override
+  State<HelperRequestsPage> createState() =>
+      _HelperRequestsPageState();
+}
+
+class _HelperRequestsPageState extends State<HelperRequestsPage> {
+  String selectedDistrict = 'हरदोई';
+  late Future<List<Map<String, dynamic>>> jobsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    loadJobs();
+  }
+
+  void loadJobs() {
+    jobsFuture = FirebaseService.fetchOpenJobs(
+      district: selectedDistrict,
+    );
+  }
+
+  void changeDistrict(String? value) {
+    if (value == null) return;
+
+    setState(() {
+      selectedDistrict = value;
+      loadJobs();
+    });
+  }
+
+  void showJobDetails(Map<String, dynamic> job) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(job['title']?.toString() ?? 'काम का विवरण'),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(job['description']?.toString() ?? ''),
+              const SizedBox(height: 12),
+              Text('जिला: ${job['district'] ?? ''}'),
+              Text('क्षेत्र: ${job['locality'] ?? ''}'),
+              Text('बजट: ₹${job['budget'] ?? ''}'),
+              Text('समय: ${job['duration'] ?? ''}'),
+              Text('तारीख: ${job['dateTime'] ?? ''}'),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('बंद करें'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('उपलब्ध काम'),
+        actions: [
+          IconButton(
+            onPressed: () {
+              setState(loadJobs);
+            },
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            DropdownButtonFormField<String>(
+              value: selectedDistrict,
+              decoration: const InputDecoration(
+                labelText: 'अपना जिला चुनें',
+              ),
+              items: districts.map((district) {
+                return DropdownMenuItem(
+                  value: district,
+                  child: Text(district),
+                );
+              }).toList(),
+              onChanged: changeDistrict,
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: FutureBuilder<List<Map<String, dynamic>>>(
+                future: jobsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState ==
+                      ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  }
+
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Text(
+                        'काम लोड नहीं हो सके।\n${snapshot.error}',
+                        textAlign: TextAlign.center,
+                      ),
+                    );
+                  }
+
+                  final jobs = snapshot.data ?? [];
+
+                  if (jobs.isEmpty) {
+                    return const Center(
+                      child: Text(
+                        'अभी इस जिले में कोई उपलब्ध काम नहीं है।',
+                        textAlign: TextAlign.center,
+                      ),
+                    );
+                  }
+
+                  return ListView.builder(
+                    itemCount: jobs.length,
+                    itemBuilder: (context, index) {
+                      final job = jobs[index];
+
+                      return Card(
+                        color: Colors.white,
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: ListTile(
+                          leading: const CircleAvatar(
+                            backgroundColor: paleRose,
+                            child: Icon(
+                              Icons.work_outline,
+                              color: brand,
+                            ),
+                          ),
+                          title: Text(
+                            job['title']?.toString() ?? 'काम',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: ink,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '${job['locality'] ?? ''}\n'
+                            'बजट: ₹${job['budget'] ?? ''}',
+                          ),
+                          isThreeLine: true,
+                          trailing: const Icon(
+                            Icons.arrow_forward_ios,
+                            size: 16,
+                          ),
+                          onTap: () => showJobDetails(job),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 class JobSubmittedPage extends StatelessWidget {
   final String jobId;
 
