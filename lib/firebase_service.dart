@@ -129,5 +129,49 @@ class FirebaseService {
 
     return data['name'];
   }
+  static Future<List<Map<String, dynamic>>> fetchOpenJobs({
+    String? district,
+  }) async {
+    await ensureSignedIn();
+
+    final url = Uri.parse(
+      '$_databaseUrl/jobs.json?auth=$_idToken',
+    );
+
+    final response = await http.get(url);
+
+    if (response.statusCode != 200) {
+      throw Exception('काम की लिस्ट नहीं खुली: ${response.body}');
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded == null || decoded is! Map) {
+      return [];
+    }
+
+    final jobs = <Map<String, dynamic>>[];
+
+    decoded.forEach((key, value) {
+      if (value is Map) {
+        final job = Map<String, dynamic>.from(value);
+
+        if (job['status'] == 'open' &&
+            (district == null ||
+                district.isEmpty ||
+                job['district'] == district)) {
+          job['id'] = key.toString();
+          jobs.add(job);
+        }
+      }
+    });
+
+    jobs.sort((a, b) =>
+        (b['createdAt'] ?? '').toString().compareTo(
+              (a['createdAt'] ?? '').toString(),
+            ));
+
+    return jobs;
+  }
 }
 
