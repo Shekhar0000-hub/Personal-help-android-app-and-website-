@@ -282,11 +282,19 @@ class _HomePageState extends State<HomePage> {
                           onTap: () => openNeed('अन्य जरूरत'),
                         ),
                       ),
-                      q(
-              title: 'अपना क्षेत्र चुनें',
-              subtitle: 'अपने आसपास मदद पाने के लिए',
-            ),
-                                const SizedBox(height: 18),
+                                            ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _HeroButton(
+                          label: 'मुझे काम चाहिए',
+                          icon: Icons.work_outline,
+                          outlined: true,
+                          onTap: () => openRegistration(helper: true),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.icon(
@@ -299,7 +307,15 @@ class _HomePageState extends State<HomePage> {
                         padding: const EdgeInsets.symmetric(vertical: 15),
                       ),
                     ),
-                  ),        
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 22),
+            const _SectionHeading(
+              title: 'अपना क्षेत्र चुनें',
+              subtitle: 'अपने आसपास मदद पाने के लिए',
+            ),
             const SizedBox(height: 12),
             Row(
               children: [
