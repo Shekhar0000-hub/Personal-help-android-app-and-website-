@@ -197,6 +197,48 @@ class FirebaseService {
 
     return jobs;
   }
+    // Fetch Available Helpers
+  static Future<List<Map<String, dynamic>>> fetchHelpers({
+    required String district,
+  }) async {
+    await ensureSignedIn();
+
+    final url = Uri.parse(
+      '$_databaseUrl/publicHelpers.json?auth=$_idToken',
+    );
+
+    final response = await http.get(url);
+
+    if (response.statusCode != 200) {
+      throw Exception('कामगारों की लिस्ट नहीं खुली: ${response.body}');
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded == null || decoded is! Map) {
+      return [];
+    }
+
+    final helpers = <Map<String, dynamic>>[];
+
+    decoded.forEach((key, value) {
+      if (value is Map) {
+        final helper = Map<String, dynamic>.from(value);
+
+        if (helper['available'] == true &&
+            helper['district'] == district) {
+          helpers.add(helper);
+        }
+      }
+    });
+
+    helpers.sort((a, b) =>
+        (a['name'] ?? '').toString().compareTo(
+              (b['name'] ?? '').toString(),
+            ));
+
+    return helpers;
+  }
     static Future<void> acceptJob({
     required String jobId,
   }) async {
