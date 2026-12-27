@@ -1345,10 +1345,33 @@ class _HelperListPageState extends State<HelperListPage> {
                   subtitle: Text(
                     '${helper['district'] ?? ''} • ${helper['locality'] ?? ''}',
                   ),
-                  trailing: const Icon(
-                    Icons.check_circle_outline,
-                    color: Colors.green,
-                  ),
+                  trailing: ElevatedButton(
+  onPressed: () async {
+    final helperUid = helper['uid']?.toString() ?? '';
+
+    try {
+      await FirebaseService.requestHelperForJob(
+        jobId: widget.jobId,
+        helperUid: helperUid,
+      );
+
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('मददगार को रिक्वेस्ट भेज दी गई है।'),
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('रिक्वेस्ट नहीं भेजी गई: $e')),
+      );
+    }
+  },
+  child: const Text('रिक्वेस्ट भेजें'),
+),
                 ),
               );
             },
