@@ -190,13 +190,18 @@ class FirebaseService {
       if (value is Map) {
         final job = Map<String, dynamic>.from(value);
 
-        if (job['status'] == 'open' &&
-            (district == null ||
-                district.isEmpty ||
-                job['district'] == district)) {
-          job['id'] = key.toString();
-          jobs.add(job);
-        }
+        final isOpen = job['status'] == 'open';
+final isRequestedForMe =
+    job['status'] == 'requested' &&
+    job['requestedHelperUid'] == _uid;
+
+if ((isOpen || isRequestedForMe) &&
+    (district == null ||
+        district.isEmpty ||
+        job['district'] == district)) {
+  job['id'] = key.toString();
+  jobs.add(job);
+}
       }
     });
 
