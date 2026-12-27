@@ -643,6 +643,7 @@ Future<void> submitJob() async {
   MaterialPageRoute(
     builder: (_) => HelperListPage(
       district: widget.district,
+      jobId: jobId,
     ),
   ),
 );
