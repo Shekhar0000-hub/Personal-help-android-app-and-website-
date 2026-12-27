@@ -242,7 +242,7 @@ if ((isOpen || isRequestedForMe) &&
     decoded.forEach((key, value) {
       if (value is Map) {
         final helper = Map<String, dynamic>.from(value);
-
+ helper['uid'] = key.toString();
         if (helper['available'] == true &&
             helper['district'] == district) {
           helpers.add(helper);
