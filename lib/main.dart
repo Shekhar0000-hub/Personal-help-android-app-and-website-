@@ -1260,10 +1260,12 @@ class _HelperRequestsPageState extends State<HelperRequestsPage> {
 
 class HelperListPage extends StatefulWidget {
   final String district;
+  final String jobId;
 
   const HelperListPage({
     super.key,
     required this.district,
+    required this.jobId,
   });
 
   @override
