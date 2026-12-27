@@ -1,8 +1,15 @@
-
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 import 'firebase_service.dart';
 
-void main() => runApp(const PersonalHelpApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(const PersonalHelpApp());
+}
 
 const Color brand = Color(0xFF9E263D);
 const Color rose = Color(0xFFD97991);
