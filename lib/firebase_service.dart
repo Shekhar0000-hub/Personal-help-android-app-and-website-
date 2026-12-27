@@ -1,11 +1,9 @@
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:firebase_auth/firebase_auth.dart';
 
 class FirebaseService {
-  static const String _apiKey =
-      'AIzaSyDwk31RYKWycxuTfAEwXNi9Jf1KhwlywdE';
-
   static const String _databaseUrl =
       'https://personal-help-8002c-default-rtdb.asia-southeast1.firebasedatabase.app';
 
@@ -17,35 +15,37 @@ class FirebaseService {
   static bool get isSignedIn =>
       _idToken != null && _uid != null;
 
-  // Firebase Anonymous Login
+  // Firebase login: existing login will be reused.
   static Future<void> signIn() async {
-    final url = Uri.parse(
-      'https://identitytoolkit.googleapis.com/v1/'
-      'accounts:signUp?key=$_apiKey',
-    );
+    User? user = FirebaseAuth.instance.currentUser;
 
-    final response = await http.post(
-      url,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'returnSecureToken': true}),
-    );
-
-    final data = jsonDecode(response.body);
-
-    if (response.statusCode != 200) {
-      throw Exception(
-        data['error']?['message'] ?? 'Firebase Login Failed',
-      );
+    if (user == null) {
+      final credential =
+          await FirebaseAuth.instance.signInAnonymously();
+      user = credential.user;
     }
 
-    _idToken = data['idToken'];
-    _uid = data['localId'];
+    if (user == null) {
+      throw Exception('Firebase login नहीं हो पाया।');
+    }
+
+    _uid = user.uid;
+    _idToken = await user.getIdToken();
   }
 
-  // Check Login
   static Future<void> ensureSignedIn() async {
-    if (!isSignedIn) {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
       await signIn();
+      return;
+    }
+
+    _uid = user.uid;
+    _idToken = await user.getIdToken();
+
+    if (_idToken == null) {
+      throw Exception('Firebase login token नहीं मिला।');
     }
   }
 
@@ -102,12 +102,21 @@ class FirebaseService {
       );
 
       if (publicResponse.statusCode != 200) {
-        throw Exception('Helper profile save failed: ${publicResponse.body}');
+        throw Exception(
+          'Helper profile save failed: ${publicResponse.body}',
+        );
       }
     } else {
-      await http.delete(publicUrl);
+      final deleteResponse = await http.delete(publicUrl);
+
+      if (deleteResponse.statusCode != 200) {
+        throw Exception(
+          'Helper profile update failed: ${deleteResponse.body}',
+        );
+      }
     }
   }
+
   // Post a New Job / Help Request
   static Future<String> createJob({
     required String title,
@@ -151,8 +160,9 @@ class FirebaseService {
       throw Exception('Job save failed: ${response.body}');
     }
 
-    return data['name'];
+    return data['name'].toString();
   }
+
   static Future<List<Map<String, dynamic>>> fetchOpenJobs({
     String? district,
   }) async {
@@ -197,7 +207,8 @@ class FirebaseService {
 
     return jobs;
   }
-    // Fetch Available Helpers
+
+  // Fetch Available Helpers
   static Future<List<Map<String, dynamic>>> fetchHelpers({
     required String district,
   }) async {
@@ -210,7 +221,9 @@ class FirebaseService {
     final response = await http.get(url);
 
     if (response.statusCode != 200) {
-      throw Exception('कामगारों की लिस्ट नहीं खुली: ${response.body}');
+      throw Exception(
+        'कामगारों की लिस्ट नहीं खुली: ${response.body}',
+      );
     }
 
     final decoded = jsonDecode(response.body);
@@ -239,7 +252,9 @@ class FirebaseService {
 
     return helpers;
   }
-    static Future<void> acceptJob({
+
+  // Accept a Job
+  static Future<void> acceptJob({
     required String jobId,
   }) async {
     await ensureSignedIn();
@@ -265,4 +280,3 @@ class FirebaseService {
     }
   }
 }
-
