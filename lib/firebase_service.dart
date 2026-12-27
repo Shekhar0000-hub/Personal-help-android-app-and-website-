@@ -257,7 +257,35 @@ if ((isOpen || isRequestedForMe) &&
 
     return helpers;
   }
+  // Send request to selected helper
+  static Future<void> requestHelperForJob({
+    required String jobId,
+    required String helperUid,
+  }) async {
+    await ensureSignedIn();
 
+    if (helperUid.isEmpty) {
+      throw Exception('मददगार की पहचान नहीं मिली।');
+    }
+
+    final url = Uri.parse(
+      '$_databaseUrl/jobs/$jobId.json?auth=$_idToken',
+    );
+
+    final response = await http.patch(
+      url,
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'status': 'requested',
+        'requestedHelperUid': helperUid,
+        'requestedAt': DateTime.now().toUtc().toIso8601String(),
+      }),
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('रिक्वेस्ट नहीं भेजी गई: ${response.body}');
+    }
+  }
   // Accept a Job
   static Future<void> acceptJob({
     required String jobId,
