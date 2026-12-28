@@ -286,7 +286,7 @@ class _OTPPageState extends State<OTPPage> {
         return;
       }
 
-      await openRegistration();
+      await continueAfterLogin();
     } on FirebaseAuthException catch (e) {
       message('OTP सत्यापन में समस्या: ${e.message}');
     } catch (e) {
