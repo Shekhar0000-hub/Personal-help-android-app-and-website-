@@ -107,6 +107,255 @@ class PersonalHelpApp extends StatelessWidget {
     );
   }
 }
+class OTPPage extends StatefulWidget {
+  const OTPPage({super.key});
+
+  @override
+  State<OTPPage> createState() => _OTPPageState();
+}
+
+class _OTPPageState extends State<OTPPage> {
+  final phoneController = TextEditingController();
+  final otpController = TextEditingController();
+
+  ConfirmationResult? webConfirmation;
+  String verificationId = '';
+  bool codeSent = false;
+  bool sending = false;
+  bool verifying = false;
+  bool openingRegistration = false;
+
+  @override
+  void dispose() {
+    phoneController.dispose();
+    otpController.dispose();
+    super.dispose();
+  }
+
+  void message(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(text)),
+    );
+  }
+
+  Future<void> openRegistration() async {
+    if (!mounted || openingRegistration) return;
+    openingRegistration = true;
+
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => RegistrationPage(
+          district: 'हरदोई',
+          locality: '',
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (result == true) {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const HomePage(),
+        ),
+        (route) => false,
+      );
+    } else {
+      openingRegistration = false;
+    }
+  }
+
+  Future<void> sendOtp() async {
+    final phone = phoneController.text.trim();
+
+    if (!RegExp(r'^[0-9]{10}$').hasMatch(phone)) {
+      message('कृपया सही 10 अंकों का मोबाइल नंबर डालें।');
+      return;
+    }
+
+    setState(() => sending = true);
+
+    try {
+      if (kIsWeb) {
+        webConfirmation =
+            await FirebaseAuth.instance.signInWithPhoneNumber(
+          '+91$phone',
+        );
+
+        if (!mounted) return;
+        setState(() {
+          codeSent = true;
+          sending = false;
+        });
+        message('OTP भेज दिया गया है।');
+      } else {
+        await FirebaseAuth.instance.verifyPhoneNumber(
+          phoneNumber: '+91$phone',
+          verificationCompleted: (credential) async {
+            await FirebaseAuth.instance.signInWithCredential(credential);
+            await openRegistration();
+          },
+          verificationFailed: (error) {
+            message('OTP नहीं भेजा गया: ${error.message}');
+            if (mounted) setState(() => sending = false);
+          },
+          codeSent: (id, token) {
+            if (!mounted) return;
+            setState(() {
+              verificationId = id;
+              codeSent = true;
+              sending = false;
+            });
+            message('OTP भेज दिया गया है।');
+          },
+          codeAutoRetrievalTimeout: (id) {
+            verificationId = id;
+          },
+        );
+      }
+    } catch (e) {
+      message('समस्या: $e');
+      if (mounted) setState(() => sending = false);
+    }
+  }
+
+  Future<void> verifyOtp() async {
+    final code = otpController.text.trim();
+
+    if (!RegExp(r'^[0-9]{6}$').hasMatch(code)) {
+      message('6 अंकों का OTP डालिए।');
+      return;
+    }
+
+    setState(() => verifying = true);
+
+    try {
+      if (kIsWeb) {
+        if (webConfirmation == null) {
+          message('पहले OTP मंगाइए।');
+          return;
+        }
+        await webConfirmation!.confirm(code);
+      } else {
+        if (verificationId.isEmpty) {
+          message('पहले OTP मंगाइए।');
+          return;
+        }
+        final credential = PhoneAuthProvider.credential(
+          verificationId: verificationId,
+          smsCode: code,
+        );
+        await FirebaseAuth.instance.signInWithCredential(credential);
+      }
+
+      final verifiedPhone =
+          FirebaseAuth.instance.currentUser?.phoneNumber ?? '';
+
+      if (!verifiedPhone.endsWith(phoneController.text.trim())) {
+        message('मोबाइल नंबर सत्यापित नहीं हुआ।');
+        return;
+      }
+
+      await openRegistration();
+    } on FirebaseAuthException catch (e) {
+      message('OTP सत्यापन में समस्या: ${e.message}');
+    } catch (e) {
+      message('समस्या: $e');
+    } finally {
+      if (mounted) setState(() => verifying = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: canvas,
+      appBar: AppBar(
+        title: const Text('मोबाइल सत्यापन'),
+        backgroundColor: brand,
+        foregroundColor: Colors.white,
+      ),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.phone_android,
+                  size: 65,
+                  color: brand,
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'मोबाइल नंबर डालें',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: ink,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: phoneController,
+                  keyboardType: TextInputType.phone,
+                  maxLength: 10,
+                  decoration: const InputDecoration(
+                    labelText: '10 अंकों का मोबाइल नंबर',
+                    prefixText: '+91 ',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: sending ? null : sendOtp,
+                    child: Text(
+                      sending ? 'OTP भेजा जा रहा है...' : 'OTP भेजें',
+                    ),
+                  ),
+                ),
+                if (codeSent) ...[
+                  const SizedBox(height: 25),
+                  TextField(
+                    controller: otpController,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    decoration: const InputDecoration(
+                      labelText: '6 अंकों का OTP डालें',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: verifying ? null : verifyOtp,
+                      child: Text(
+                        verifying ? 'जाँच हो रही है...' : 'OTP सत्यापित करें',
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        codeSent = false;
+                        otpController.clear();
+                      });
+                    },
+                    child: const Text('मोबाइल नंबर बदलें'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 class LanguagePage extends StatelessWidget {
   const LanguagePage({super.key});
 
