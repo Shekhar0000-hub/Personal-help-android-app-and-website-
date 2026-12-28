@@ -364,7 +364,7 @@ class LanguagePage extends StatelessWidget {
       context,
       MaterialPageRoute(
         builder: (_) => const OTPPage(),
-      ),(
+      ),
     );
   }
 
