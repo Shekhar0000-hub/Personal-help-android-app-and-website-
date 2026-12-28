@@ -507,6 +507,82 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+  
+  Future<void> openProfile() async {
+    try {
+      final profile = await FirebaseService.getMyProfile();
+
+      if (!mounted) return;
+
+      if (profile == null) {
+        openRegistration();
+        return;
+      }
+
+      final name = profile['name']?.toString() ?? '';
+      final mobile = profile['mobile']?.toString() ?? '';
+      final district = profile['district']?.toString() ?? '';
+      final locality = profile['locality']?.toString() ?? '';
+      final customer = profile['customer'] == true;
+      final helper = profile['helper'] == true;
+
+      showDialog(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('मेरी प्रोफाइल'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.person),
+                title: const Text('नाम'),
+                subtitle: Text(name),
+              ),
+              ListTile(
+                leading: const Icon(Icons.phone),
+                title: const Text('मोबाइल'),
+                subtitle: Text(mobile),
+              ),
+              ListTile(
+                leading: const Icon(Icons.location_city),
+                title: const Text('जिला'),
+                subtitle: Text(district),
+              ),
+              ListTile(
+                leading: const Icon(Icons.location_on),
+                title: const Text('क्षेत्र'),
+                subtitle: Text(locality),
+              ),
+              ListTile(
+                leading: const Icon(Icons.work),
+                title: const Text('भूमिका'),
+                subtitle: Text(
+                  customer && helper
+                      ? 'ग्राहक और मददगार'
+                      : helper
+                          ? 'मददगार'
+                          : 'ग्राहक',
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('बंद करें'),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('प्रोफाइल नहीं खुली: $e')),
+      );
+    }
+  }
+
   void openHelperRequests() {
     Navigator.push(
       context,
@@ -576,7 +652,7 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           IconButton(
-            onPressed: () => openRegistration(),
+            onPressed: openProfile,
             icon: const Icon(Icons.account_circle_outlined, color: brand),
           ),
         ],
