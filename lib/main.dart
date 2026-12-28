@@ -139,34 +139,61 @@ class _OTPPageState extends State<OTPPage> {
     );
   }
 
-  Future<void> openRegistration() async {
+ 
+  Future<void> continueAfterLogin() async {
     if (!mounted || openingRegistration) return;
+
     openingRegistration = true;
 
-    final result = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => RegistrationPage(
-          district: 'हरदोई',
-          locality: '',
-        ),
-      ),
-    );
+    try {
+      await FirebaseService.ensureSignedIn();
 
-    if (!mounted) return;
+      final profile = await FirebaseService.getMyProfile();
 
-    if (result == true) {
-      Navigator.pushAndRemoveUntil(
+      if (!mounted) return;
+
+      if (profile != null) {
+        profileRegistered = true;
+
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const HomePage(),
+          ),
+          (route) => false,
+        );
+
+        return;
+      }
+
+      final result = await Navigator.push<bool>(
         context,
         MaterialPageRoute(
-          builder: (_) => const HomePage(),
+          builder: (_) => RegistrationPage(
+            district: 'हरदोई',
+            locality: '',
+          ),
         ),
-        (route) => false,
       );
-    } else {
+
+      if (!mounted) return;
+
+      if (result == true) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const HomePage(),
+          ),
+          (route) => false,
+        );
+      }
+    } catch (e) {
+      message('प्रोफाइल जाँच में समस्या: $e');
+    } finally {
       openingRegistration = false;
     }
   }
+
 
   Future<void> sendOtp() async {
     final phone = phoneController.text.trim();
