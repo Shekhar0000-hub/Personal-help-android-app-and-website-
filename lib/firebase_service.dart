@@ -49,6 +49,29 @@ class FirebaseService {
     }
   }
 
+  // Read the signed-in user's saved profile.
+  static Future<Map<String, dynamic>?> getMyProfile() async {
+    await ensureSignedIn();
+
+    final url = Uri.parse(
+      '$_databaseUrl/users/$_uid/profile.json?auth=$_idToken',
+    );
+
+    final response = await http.get(url);
+
+    if (response.statusCode != 200) {
+      throw Exception('प्रोफाइल लोड नहीं हुई: ${response.body}');
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded == null || decoded is! Map) {
+      return null;
+    }
+
+    return Map<String, dynamic>.from(decoded);
+  }
+
   // Save Customer / Helper Profile
   static Future<void> saveProfile({
     required String name,
