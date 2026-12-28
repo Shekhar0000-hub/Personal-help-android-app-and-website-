@@ -223,7 +223,7 @@ class _OTPPageState extends State<OTPPage> {
           phoneNumber: '+91$phone',
           verificationCompleted: (credential) async {
             await FirebaseAuth.instance.signInWithCredential(credential);
-            await openRegistration();
+            await continueAfterLogin();
           },
           verificationFailed: (error) {
             message('OTP नहीं भेजा गया: ${error.message}');
