@@ -101,11 +101,88 @@ class PersonalHelpApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const HomePage(),
+      home: const LanguagePage(),
     );
   }
 }
+class LanguagePage extends StatelessWidget {
+  const LanguagePage({super.key});
 
+  void openHome(BuildContext context) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const HomePage(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: canvas,
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.volunteer_activism,
+                  size: 75,
+                  color: brand,
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'PERSONAL HELP',
+                  style: TextStyle(
+                    fontSize: 27,
+                    fontWeight: FontWeight.bold,
+                    color: brand,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'अपनी भाषा चुनें',
+                  style: TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.bold,
+                    color: ink,
+                  ),
+                ),
+                const SizedBox(height: 30),
+                SizedBox(
+                  width: double.infinity,
+                  height: 55,
+                  child: ElevatedButton(
+                    onPressed: () => openHome(context),
+                    child: const Text(
+                      'हिंदी',
+                      style: TextStyle(fontSize: 19),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 15),
+                SizedBox(
+                  width: double.infinity,
+                  height: 55,
+                  child: OutlinedButton(
+                    onPressed: () => openHome(context),
+                    child: const Text(
+                      'English',
+                      style: TextStyle(fontSize: 19),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
