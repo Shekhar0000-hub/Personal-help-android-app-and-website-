@@ -309,30 +309,83 @@ if ((isOpen || isRequestedForMe) &&
       throw Exception('रिक्वेस्ट नहीं भेजी गई: ${response.body}');
     }
   }
-  // Accept a Job
+  
+  // Accept a Job safely
   static Future<void> acceptJob({
     required String jobId,
   }) async {
     await ensureSignedIn();
 
+    if (jobId.trim().isEmpty) {
+      throw Exception('काम की पहचान नहीं मिली।');
+    }
+
+    final profile = await getMyProfile();
+    if (profile == null || profile['helper'] != true) {
+      throw Exception('काम स्वीकार करने के लिए मददगार प्रोफाइल जरूरी है।');
+    }
+
     final url = Uri.parse(
       '$_databaseUrl/jobs/$jobId.json?auth=$_idToken',
     );
 
-    final response = await http.patch(
+    final readResponse = await http.get(
       url,
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'status': 'accepted',
-        'helperUid': _uid,
-        'acceptedAt': DateTime.now().toUtc().toIso8601String(),
-      }),
+      headers: {'X-Firebase-ETag': 'true'},
     );
 
+    if (readResponse.statusCode != 200) {
+      throw Exception('काम की जानकारी नहीं मिली।');
+    }
+
+    final decoded = jsonDecode(readResponse.body);
+
+    if (decoded is! Map) {
+      throw Exception('यह काम अब उपलब्ध नहीं है।');
+    }
+
+    final job = Map<String, dynamic>.from(decoded);
+    final status = job['status']?.toString() ?? '';
+    final requestedHelperUid =
+        job['requestedHelperUid']?.toString() ?? '';
+
+    if (status == 'requested' && requestedHelperUid != _uid) {
+      throw Exception('यह रिक्वेस्ट किसी दूसरे मददगार को भेजी गई है।');
+    }
+
+    if (status != 'open' && status != 'requested') {
+      throw Exception('यह काम पहले ही स्वीकार हो चुका है।');
+    }
+
+    final etag = readResponse.headers['etag'];
+
+    if (etag == null || etag.isEmpty) {
+      throw Exception('सुरक्षित बुकिंग जाँच नहीं हो पाई।');
+    }
+
+    job['status'] = 'accepted';
+    job['helperUid'] = _uid;
+    job['acceptedAt'] =
+        DateTime.now().toUtc().toIso8601String();
+    job['commissionRatePercent'] = 10;
+    job['commissionStatus'] = 'pending';
+
+    final response = await http.put(
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'if-match': etag,
+      },
+      body: jsonEncode(job),
+    );
+
+    if (response.statusCode == 412) {
+      throw Exception('यह काम किसी दूसरे मददगार ने पहले स्वीकार कर लिया।');
+    }
+
     if (response.statusCode != 200) {
-      throw Exception(
-        'काम स्वीकार नहीं हुआ: ${response.body}',
-      );
+      throw Exception('काम स्वीकार नहीं हुआ: ${response.body}');
     }
   }
+
 }
