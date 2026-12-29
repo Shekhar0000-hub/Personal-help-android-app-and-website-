@@ -591,6 +591,14 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+    void openPartnerPlan() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const PartnerPlanPage(),
+      ),
+    );
+  }
   @override
   Widget build(BuildContext context) {
     final aliases = {
