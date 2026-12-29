@@ -754,19 +754,7 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                    ), 
-                     const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: openPartnerPlan,
-                      icon: const Icon(Icons.workspace_premium),
-                      label: const Text('पार्टनर सब्सक्रिप्शन प्लान देखें'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: brand,
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                      ),
-                    ),
-                  ),
+                     
                  
                 ],
               ),
