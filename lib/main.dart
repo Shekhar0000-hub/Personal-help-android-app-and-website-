@@ -753,6 +753,7 @@ class _HomePageState extends State<HomePage> {
                         padding: const EdgeInsets.symmetric(vertical: 15),
                       ),
                     ),
+                   ), 
                      const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,
