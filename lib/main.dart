@@ -1872,3 +1872,98 @@ class JobSubmittedPage extends StatelessWidget {
     );
   }
 }
+class PartnerPlanPage extends StatelessWidget {
+  const PartnerPlanPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('पार्टनर सदस्यता'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Icon(
+            Icons.workspace_premium,
+            size: 70,
+            color: brand,
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Personal Help पार्टनर प्लान',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: ink,
+            ),
+          ),
+          const SizedBox(height: 22),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  const Text(
+                    '30 दिन मुफ्त ट्रायल',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: brand,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'इसके बाद',
+                    style: TextStyle(color: Colors.black54),
+                  ),
+                  const Text(
+                    '₹99 / महीना',
+                    style: TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.bold,
+                      color: ink,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          const ListTile(
+            leading: Icon(Icons.check_circle, color: Colors.green),
+            title: Text('30 दिन का मुफ्त ट्रायल'),
+          ),
+          const ListTile(
+            leading: Icon(Icons.check_circle, color: Colors.green),
+            title: Text('₹99 मासिक सदस्यता'),
+          ),
+          const ListTile(
+            leading: Icon(Icons.check_circle, color: Colors.green),
+            title: Text('सफल काम पर 10% कमीशन'),
+          ),
+          const ListTile(
+            leading: Icon(Icons.check_circle, color: Colors.green),
+            title: Text('काम देखना मुफ्त'),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'ध्यान दें: सदस्यता और भुगतान सुविधा अभी शुरू नहीं हुई है। '
+            'भुगतान चालू होने से पहले सभी नियम स्पष्ट दिखाए जाएँगे।',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.black54,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: null,
+            child: const Text('भुगतान सुविधा जल्द शुरू होगी'),
+          ),
+        ],
+      ),
+    );
+  }
+}
