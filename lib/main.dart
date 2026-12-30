@@ -1640,30 +1640,67 @@ class _HelperRequestsPageState extends State<HelperRequestsPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
+            Container(
+  width: double.infinity,
+  decoration: BoxDecoration(
+    gradient: const LinearGradient(
+      colors: [
+        Color(0xFF9E263D),
+        Color(0xFFE58AA5),
+      ],
+    ),
+    borderRadius: BorderRadius.circular(18),
+    boxShadow: [
+      BoxShadow(
+        color: Color(0xFF9E263D).withOpacity(0.22),
+        blurRadius: 10,
+        offset: Offset(0, 4),
+      ),
+    ],
+  ),
+  padding: const EdgeInsets.all(2),
+  child: FilledButton.icon(
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const PartnerPlanPage(),
+        ),
+      );
+    },
+    icon: const Icon(
+      Icons.workspace_premium,
+      size: 26,
+    ),
+    label: const Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          'मददगार सब्सक्रिप्शन प्लान',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        SizedBox(height: 4),
+        Text(
+          '30 दिन मुफ्त • फिर ₹99/महीना',
+          style: TextStyle(fontSize: 12),
+        ),
+      ],
+    ),
+    style: FilledButton.styleFrom(
+      backgroundColor: const Color(0xFF9E263D),
+      foregroundColor: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+    ),
+  ),
+),
+const SizedBox(height: 14),
             
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const PartnerPlanPage(),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.workspace_premium),
-                label: const Text(
-                  'मददगार सब्सक्रिप्शन प्लान देखें',
-                ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: brand,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
 
             DropdownButtonFormField<String>(
               value: selectedDistrict,
