@@ -334,9 +334,33 @@ if ((isOpen || isRequestedForMe) &&
     }
 
     final profile = await getMyProfile();
-    if (profile == null || profile['helper'] != true) {
-      throw Exception('काम स्वीकार करने के लिए मददगार प्रोफाइल जरूरी है।');
-    }
+
+if (profile == null || profile['helper'] != true) {
+  throw Exception('काम स्वीकार करने के लिए मददगार प्रोफाइल जरूरी है।');
+}
+
+final startText = profile['helperCreatedAt']?.toString() ??
+    profile['createdAt']?.toString() ?? '';
+
+final trialStart = DateTime.tryParse(startText)?.toUtc();
+
+if (trialStart == null) {
+  throw Exception('ट्रायल की तारीख नहीं मिली। कृपया सहायता से संपर्क करें।');
+}
+
+final now = DateTime.now().toUtc();
+final trialEnd = trialStart.add(const Duration(days: 30));
+
+final subscriptionEnd = DateTime.tryParse(
+  profile['subscriptionUntil']?.toString() ?? '',
+)?.toUtc();
+
+if (!now.isBefore(trialEnd) &&
+    (subscriptionEnd == null || !now.isBefore(subscriptionEnd))) {
+  throw Exception(
+    'आपके 30 दिन के मुफ्त ट्रायल पूरे हो गए हैं। काम स्वीकार करने के लिए ₹99/महीना सब्सक्रिप्शन जरूरी है।',
+  );
+}
 
     final url = Uri.parse(
       '$_databaseUrl/jobs/$jobId.json?auth=$_idToken',
