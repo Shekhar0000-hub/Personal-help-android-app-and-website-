@@ -1429,29 +1429,40 @@ class _RegistrationPageState extends State<RegistrationPage> {
             title: const Text('मैं मददगार बनकर काम करना चाहता/चाहती हूँ'),
             activeColor: brand,
           ),
-                     if (helper)
+                     
+          if (helper)
             Padding(
-              padding: const EdgeInsets.only(left: 12, bottom: 12),
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const PartnerPlanPage(),
+              padding: const EdgeInsets.only(
+                left: 4,
+                right: 4,
+                bottom: 14,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const PartnerPlanPage(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.workspace_premium),
+                  label: const Text(
+                    'मददगार सब्सक्रिप्शन प्लान देखें',
+                  ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: brand,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 15,
                     ),
-                  );
-                },
-                icon: const Icon(Icons.workspace_premium),
-                label: const Text('मददगार सब्सक्रिप्शन प्लान देखें'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: brand,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
                   ),
                 ),
               ),
             ),
+
           if (widget.service != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
