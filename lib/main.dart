@@ -1640,6 +1640,31 @@ class _HelperRequestsPageState extends State<HelperRequestsPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
+            
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const PartnerPlanPage(),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.workspace_premium),
+                label: const Text(
+                  'मददगार सब्सक्रिप्शन प्लान देखें',
+                ),
+                style: FilledButton.styleFrom(
+                  backgroundColor: brand,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+
             DropdownButtonFormField<String>(
               value: selectedDistrict,
               decoration: const InputDecoration(
