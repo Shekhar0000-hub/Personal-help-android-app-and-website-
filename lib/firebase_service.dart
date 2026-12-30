@@ -83,6 +83,13 @@ class FirebaseService {
   }) async {
     await ensureSignedIn();
 
+    final existingProfile = await getMyProfile();
+    final now = DateTime.now().toUtc();
+
+    final helperCreatedAt =
+        existingProfile?['helperCreatedAt'] ??
+        (helper ? now.toIso8601String() : null);
+
     final url = Uri.parse(
       '$_databaseUrl/users/$_uid/profile.json?auth=$_idToken',
     );
@@ -98,7 +105,11 @@ class FirebaseService {
         'locality': locality,
         'customer': customer,
         'helper': helper,
-        'createdAt': DateTime.now().toUtc().toIso8601String(),
+        'createdAt': existingProfile?['createdAt'] ??
+            now.toIso8601String(),
+        'helperCreatedAt': helperCreatedAt,
+        'subscriptionUntil':
+            existingProfile?['subscriptionUntil'],
       }),
     );
 
@@ -139,6 +150,8 @@ class FirebaseService {
       }
     }
   }
+
+
 
   // Post a New Job / Help Request
   static Future<String> createJob({
